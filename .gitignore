@@ -1,1 +1,4 @@
 .vscode
+*.o
+pelda.dat
+koNST_sim

@@ -6,11 +6,11 @@
 class HyperbolicSolver
 {
 protected: 
-    TimeIntegratorStep& TimeInt;
-    Grid& grid;
-    EquationBase& eq_system;
+    // TimeIntegratorStep& TimeInt; // removed
+    Grid1D& grid;
+    EquationSystem1D& eq_system;
 public:
-    HyperbolicSolver(/* args */) =default;
+    HyperbolicSolver(Grid1D& g, EquationSystem1D& eq) : grid(g), eq_system(eq) {}
     virtual ~HyperbolicSolver() = 0;
 
     virtual void operator()(Quantity& delta_F, std::span<size_t> indices) = 0;
@@ -20,6 +20,7 @@ public:
 class UpwindMethod : public HyperbolicSolver
 {
     public:
+    UpwindMethod(Grid1D& g, EquationSystem1D& eq) : HyperbolicSolver(g, eq) {}
     void operator()(Quantity& delta_F,std::span<size_t> indices);
 };
 
@@ -28,7 +29,7 @@ class Reconstuction;
 class FluxLimiter
 {
     public:
-    virtual double operator()(Grid& mesh, int indices...) = 0;
+    virtual double operator()(Grid1D& mesh, int indices...) = 0;
 };
 
 

@@ -2,10 +2,10 @@
 
 
 
-Grid::~Grid(){}
+Grid1D::~Grid1D(){}
 
 
-void Grid1D::set_element(double value, int indices...)
+void UniformGrid1D::set_element(double value, int indices...)
 {
     va_list args;
     va_start(args, indices);
@@ -14,7 +14,7 @@ void Grid1D::set_element(double value, int indices...)
     va_end(args);
 }
 
-double Grid1D::get_element(int indices...) const
+double UniformGrid1D::get_element(int indices...) const
 {
     va_list args;
     va_start(args, indices);
@@ -24,8 +24,16 @@ double Grid1D::get_element(int indices...) const
     return value;
 }
 
-void Grid1D::update(Grid& new_grid)
+void UniformGrid1D::update(Grid1D& new_grid)
 {
-    Grid1D& new_grid_1d = static_cast<Grid1D&>(new_grid);
+    UniformGrid1D& new_grid_1d = static_cast<UniformGrid1D&>(new_grid);
     this->mesh = new_grid_1d.mesh;
 }
+
+size_t UniformGrid1D::getN() const { return N; }
+
+double UniformGrid1D::getDx() const { return dx; }
+
+double UniformGrid1D::getX0() const { return x0; }
+
+double UniformGrid1D::getX(int i) const { return x0 + (i - N_ghost) * dx; }

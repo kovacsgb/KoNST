@@ -5,50 +5,39 @@
 #include "function.hpp"
 #include "quantity.hpp"
 #include "hyperbolic_solver.hpp"
+#include "state_storage.hpp"
+#include "spatial_operator.hpp"
 
-class D1Integrator
+class TimeIntegrator1D
 {
     private:
-        Grid1D& grid_old;
-        Grid1D& grid_new;
-        TimeIntegratorStep& time_stepper;
-        CFLCondition& cfl;
-        BoundaryCondition& boundary; 
+        StateStorage1D& U_old;
+        StateStorage1D& U_new;
+        SpatialOperator1D& spatial_op;
+        BoundaryCondition1D& boundary; 
         
         double dt;
         double t0;
         double t_end;
     public:
-        D1Integrator(Grid1D& grid_old, Grid1D& grid_new, TimeIntegratorStep& time_stepper,
-                    CFLCondition& cfl_, BoundaryCondition& bound,double dt) :
-                    grid_old(grid_old), grid_new(grid_new), time_stepper(time_stepper),
-                    cfl(cfl_),boundary(bound), dt(dt)
+        TimeIntegrator1D(StateStorage1D& U_old, StateStorage1D& U_new, SpatialOperator1D& spatial_op,
+                    BoundaryCondition1D& bound, double dt, double t0, double t_end) :
+                    U_old(U_old), U_new(U_new), spatial_op(spatial_op),
+                    boundary(bound), dt(dt), t0(t0), t_end(t_end)
                     {}
         void operator()();
-        Grid1D& getGrid();
+        StateStorage1D& getU();
     
 };
 
-
-// Abstract base class for time integration steps
-
-
-class TimeIntegratorStep
-{
-    protected:
-        HyperbolicSolver& Fluxcalc;
-        Quantity deltaflux;
-    public:
-         virtual void advance(Quantity& y_np1,const Quantity& y_n, double dt, std::span<size_t> indices) = 0;
-};
-
-
-class ForwardTime : public TimeIntegratorStep
-{
-    private:
-
-    public:
-    void advance(Quantity& y_np1,const Quantity& y_n, double dt, std::span<size_t> indices) override;
+class SSPRK2 {
+private:
+    StateStorage1D U_temp;
+    StateStorage1D RHS;
+    SpatialOperator1D& op;
+public:
+    SSPRK2(StateStorage1D& U, SpatialOperator1D& op) : U_temp(U.N(), U.nvar()), RHS(U.N(), U.nvar()), op(op) {}
+    void advance(StateStorage1D& U_np1, const StateStorage1D& U_n, double dt);
 };
 
 

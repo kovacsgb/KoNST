@@ -1,15 +1,36 @@
 #include "function.hpp"
+#include <cmath>
 
 
-void ScalarAdvection::compute_flux(Grid& grid, Quantity& result, std::span<size_t> indices)
+void LinearAdvection1D::compute_flux(const Quantity& U, Quantity& result)
 {
-    auto F_r = static_cast<ScalarQuantity&>(result); 
-    auto Qi = grid.get_element(indices[0]);
-
-    F_r[0] = Qi*this->advection_speed;
+    result[0] = U[0] * advection_speed;
 }
 
-void ScalarAdvection::compute_velocity(Grid& grid, Quantity& result, std::span<size_t> indices)
+void LinearAdvection1D::compute_velocity(const Quantity& U, Quantity& result)
 {
-    result[0] = this->advection_speed;
+    result[0] = advection_speed;
+}
+
+void Euler1D::compute_flux(const Quantity& U, Quantity& result)
+{
+    double rho = U[0];
+    double rhou = U[1];
+    double E = U[2];
+    double u = rhou / rho;
+    double p = (gamma - 1.0) * (E - 0.5 * rhou * u);
+    result[0] = rhou;
+    result[1] = rhou * u + p;
+    result[2] = (E + p) * u;
+}
+
+void Euler1D::compute_velocity(const Quantity& U, Quantity& result)
+{
+    double rho = U[0];
+    double rhou = U[1];
+    double E = U[2];
+    double u = rhou / rho;
+    double p = (gamma - 1.0) * (E - 0.5 * rhou * u);
+    double c = sqrt(gamma * p / rho);
+    result[0] = fabs(u) + c;
 }
