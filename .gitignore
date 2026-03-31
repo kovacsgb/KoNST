@@ -1,1 +1,9 @@
 .vscode
+*.mmd
+*.o
+*.log
+*.dat
+koNST_sim
+*.png
+cuda-snipets/*[^.]*
+*.txt
